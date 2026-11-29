@@ -1,0 +1,93 @@
+[gd_scene load_steps=13 format=3]
+
+[sub_resource type="BoxMesh" id="LowStep_mesh"]
+size = Vector3(1.2, 0.32, 2)
+
+[sub_resource type="BoxShape3D" id="LowStep_shape"]
+size = Vector3(1.2, 0.32, 2)
+
+[sub_resource type="BoxMesh" id="GapStart_mesh"]
+size = Vector3(1.8, 0.3, 2)
+
+[sub_resource type="BoxShape3D" id="GapStart_shape"]
+size = Vector3(1.8, 0.3, 2)
+
+[sub_resource type="BoxMesh" id="GapEnd_mesh"]
+size = Vector3(1.8, 0.3, 2)
+
+[sub_resource type="BoxShape3D" id="GapEnd_shape"]
+size = Vector3(1.8, 0.3, 2)
+
+[sub_resource type="BoxMesh" id="ThinLedge_mesh"]
+size = Vector3(0.35, 0.25, 4)
+
+[sub_resource type="BoxShape3D" id="ThinLedge_shape"]
+size = Vector3(0.35, 0.25, 4)
+
+[sub_resource type="BoxMesh" id="Overhang_mesh"]
+size = Vector3(2.5, 0.3, 2.5)
+
+[sub_resource type="BoxShape3D" id="Overhang_shape"]
+size = Vector3(2.5, 0.3, 2.5)
+
+[sub_resource type="BoxMesh" id="SteepFace_mesh"]
+size = Vector3(0.65, 1.7, 2)
+
+[sub_resource type="BoxShape3D" id="SteepFace_shape"]
+size = Vector3(0.65, 1.7, 2)
+
+[node name="TraversalFixture" type="Node3D"]
+
+[node name="LowStep" type="StaticBody3D" parent="."]
+position = Vector3(-7.5, 0.16, 6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LowStep"]
+shape = SubResource("LowStep_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="LowStep"]
+mesh = SubResource("LowStep_mesh")
+
+[node name="GapStart" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 0.92, 6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GapStart"]
+shape = SubResource("GapStart_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="GapStart"]
+mesh = SubResource("GapStart_mesh")
+
+[node name="GapEnd" type="StaticBody3D" parent="."]
+position = Vector3(-0.5, 0.92, 6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GapEnd"]
+shape = SubResource("GapEnd_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="GapEnd"]
+mesh = SubResource("GapEnd_mesh")
+
+[node name="ThinLedge" type="StaticBody3D" parent="."]
+position = Vector3(2, 1.15, 6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThinLedge"]
+shape = SubResource("ThinLedge_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="ThinLedge"]
+mesh = SubResource("ThinLedge_mesh")
+
+[node name="Overhang" type="StaticBody3D" parent="."]
+position = Vector3(6, 2.12, 6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Overhang"]
+shape = SubResource("Overhang_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Overhang"]
+mesh = SubResource("Overhang_mesh")
+
+[node name="SteepFace" type="StaticBody3D" parent="."]
+position = Vector3(8, 0.85, 5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SteepFace"]
+shape = SubResource("SteepFace_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="SteepFace"]
+mesh = SubResource("SteepFace_mesh")

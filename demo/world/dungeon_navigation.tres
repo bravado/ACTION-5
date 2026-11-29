@@ -1,0 +1,13 @@
+[gd_resource type="NavigationMesh" format=3]
+
+[resource]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"dungeon_navigation_source"
+geometry_collision_mask = 1
+cell_size = 0.2
+cell_height = 0.1
+agent_height = 1.8
+agent_radius = 0.5
+agent_max_climb = 0.3
+filter_baking_aabb = AABB(-12, -0.4, -8, 24, 3.2, 16)

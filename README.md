@@ -2,7 +2,7 @@
 
 **A five-perspective 3D action framework for Godot.** One world, one character, five ways to play.
 
-> **Project status (November 2026): D01–D09-03 implemented.** The five-view reference demo includes persistent arena/dungeon traversal, doors and portals, AI encounters, Sword/Bat/Shovel/Gun equipment, four-way Sword/eight-way Gun Top-Down directional combat, F5 independent movement/aim and a responsive HUD. Pinned Godot tests and native/WebGL2 smoke have passed on the D09 implementation; prolonged owner exploratory acceptance remains a separate release gate. D10 diagnostics and level composition are implemented in source; see [debugging and validation](docs/debugging-and-validation.md) and [level authoring](docs/level-authoring.md). Manual acceptance and the latest-head CI remain required; D11–D12 cover final regressions and packaging. Actor, Combat, Equipment, Animation and Camera cores remain independent of demo composition.
+> **Project status (November 2026): D01–D09-03 implemented.** The five-view reference demo includes persistent arena/dungeon traversal, doors and portals, AI encounters, Sword/Bat/Shovel/Gun equipment, four-way Sword/eight-way Gun Top-Down directional combat, F5 independent movement/aim and a responsive HUD. Pinned Godot tests and native/WebGL2 smoke have passed on the D09 implementation; prolonged owner exploratory acceptance remains a separate release gate. D10 diagnostics, LEVEL-01/02 scene composition and the LEVEL-03 GridMap dungeon are implemented in source; see [debugging and validation](docs/debugging-and-validation.md) and [level authoring](docs/level-authoring.md). Manual acceptance and the latest-head CI remain required; D11–D12 cover final regressions and packaging. Actor, Combat, Equipment, Animation and Camera cores remain independent of demo composition.
 
 ACTION-5 is a planned open-source framework for creating action games that share the **same 3D characters, animations, physics, combat, weapons, AI and level geometry** across several styles of play. The player switches between views at runtime without changing maps, recreating the character, or resetting combat.
 
@@ -68,6 +68,8 @@ Online multiplayer, rollback netcode, full RPG inventory/economy, procedural dun
 A fixed combat tick does **not** imply deterministic rollback/network simulation.
 
 ## 3D level authoring and visibility
+
+The connected dungeon demonstrates editor-painted GridMap floors, corridor and wall/roof groups, a reusable MeshLibrary and a saved native NavigationMesh. The arena and dungeon still share one player, gate and physical world. See the level authoring guide for rebake and five-view verification.
 
 Levels can mix Godot GridMap, modular scene instances and imported Blender/GLB
 geometry. No tile system is required by the runtime. Optional

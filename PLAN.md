@@ -959,3 +959,8 @@ hardcoded paths.
 ## LEVEL-01 / D10-01 implementation handoff
 
 Scope: independent arena scene and existing connected world, optional level/configuration diagnostics, F7 HUD and F8 world geometry overlay, and addon-only playable example. Generic sector connections are implemented in LEVEL-02 (#43) using the scene-composed region/connection contract. Verification commands: `make check`, `make blank-addon`, full native/WebGL2 E2E via the pinned workflow. Inspect CI evidence for measured disabled diagnostic callback counts and CPU timing; manual five-view and blank-project editor acceptance remain separate. No release claim or issue closure is implied by implementation alone.
+
+
+## LEVEL-03 — GridMap dungeon
+
+Convert the existing connected encounter scene rather than add a parallel game. Store a reusable tile palette and baked navigation resource; preserve the scene's door, encounter, pickup and traversal contracts. Keep LEVEL-04/05 independently reviewable; optional LEVEL-06 follows actual visual feedback; LEVEL-07 follows acceptance of all three examples. D11/D12 retain the existing CI and package gates. Validation: `make check`, latest-head native/WebGL2 Full E2E, and owner five-view/editor acceptance. Implementation alone does not close the issue.
