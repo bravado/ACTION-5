@@ -20,7 +20,8 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     var floor_wrapper := third.get_node("Floor") as Node3D
     var floor_mesh := floor_wrapper.get_node("Mesh") as MeshInstance3D
     var view_policy := Action5VisibilityPolicy.new()
-    view_policy.hidden_modes = 1
+    # First-person hide isolates visual composition from the optional side lane.
+    view_policy.hidden_modes = 1 << Action5ViewProfile.Mode.FIRST_PERSON
     view_policy.fade_modes = 6
     var view_target := Action5VisibilityTarget.new()
     view_target.policy = view_policy
@@ -109,14 +110,12 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     verify.call(second_gate.call("interact", actor), "LEVEL-02 rotated physical gate opens")
     await _ticks(tree, 3)
     verify.call(floor_mesh.is_visible_in_tree(), "LEVEL-02 open room restores camera-controlled mesh")
-    views.switch_view(3)
+    views.switch_view(0)
     await tree.process_frame
     verify.call(floor_node.visible and not floor_mesh.is_visible_in_tree(),
         "LEVEL-02 camera hide still applies inside open sector")
     views.switch_view(1)
-    await tree.process_frame
-    actor.global_position = stage.to_global(Vector3(26, 0.15, -6.0))
-    actor.velocity = Vector3.ZERO
+    await _ticks(tree, 2)
     verify.call(floor_node.visible and session.allows_acquisition(actor, third.get_node("Arrival"))
         and not session.reachable_from(&"rotated").has(&"arena"),
         "LEVEL-02 open edge reveals connected level while another closed edge stays hidden")
