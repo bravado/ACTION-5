@@ -176,9 +176,15 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
         "Camera-free AI and independent health persist during pursuit")
     # Player input is not required for either AI intent producer. The player
     # adapter can be absent/unfocused while NPC movement still runs.
+    # Establish a clear approach lane independent of where the prior
+    # long obstacle chase ended (including an attack/cooldown at its end).
+    melee_combat.cancel()
+    melee.global_position = arena.global_position + Vector3(-2, 0.15, -5)
+    melee.velocity = Vector3.ZERO
     var previous_position: Vector3 = melee.global_position
     player.set_controls_enabled(false)
     player.global_position = arena.global_position + Vector3(-7, 0.15, -5)
+    player.velocity = Vector3.ZERO
     await _ticks(tree, 55)
     verify.call(melee_ai.target == player and ranged_ai.target == player
         and melee.global_position.distance_to(previous_position) > 0.15,

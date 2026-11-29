@@ -495,14 +495,14 @@ frustum and produces a distracting tint over only the upper half of
 the screen. `demo/interactions/roof_visibility.gd` now owns a
 **full-viewport, non-interactive ColorRect** in a scene-local
 CanvasLayer (layer 0, below the HUD in layer 1). It displays the tint
-only inside the dungeon in views 1/2/3/5; first person (view 4) and
+only inside the dungeon in views 2/3/4/5; first person (view 1) and
 the arena are clear. Do not reintroduce a 3D roof mesh, disable its
 physical ceiling collider or tie rendering to combat/navigation.
 Regress full-viewport anchors, view/sector changes, no mouse blocking
 and physical collision in `tests/d08_world_suite.gd`. Keep local
 fill lights subtle so the scene isn't washed out.
 D08–D09-02 are part of the implemented scene-composition baseline.
-Future D10 diagnostics must inspect, not rewrite, the shared movement,
+D10 diagnostics must inspect, not rewrite, the shared movement,
 combat, camera, equipment or animation cores.
 
 The D07 merged baseline passed 1,018/1,018 pinned Godot assertions and
@@ -572,19 +572,15 @@ Closed physical doors must be **opaque** to players and enemy discovery.
 The scene-local `RoomVisibility` component separately hides the
 other room's visuals in every camera while keeping floor collision
 and NPC state; proximity-driven physics preloading is NOT permission
-to render the other room or acquire targets. `WorldSession` acquisition gate
-is composed into the two enemies' `Action5AITargetSensor` by
-WorldSession. This is an optional `allows_acquisition(actor, target)`
+to render the other room or acquire targets. The `WorldSession` acquisition gate is composed into each registered sector enemy's `Action5AITargetSensor`. This is an optional `allows_acquisition(actor, target)`
 port applied **only on first discovery**; never clear an acquired
 target on closure. The existing Health, Combat, Navigation, Movement
 and line-of-sight systems continue to enforce attacks and walls.
 A key nuance: a D07 enemy may WALK across the open doorway,
 and the player can close it behind the enemy. Never hide the whole
 `EncounterSector` root for a closed door: that would hide or suspend
-an already crossed enemy. `RoomVisibility` toggles the static dungeon
-visual subtrees separately and evaluates each moving NPC and dropped
-weapon by its **current** world X side. `WorldSession` keeps alerted
-or crossed enemies processing even beyond the ordinary dungeon preload
+an already crossed enemy. `RoomVisibility` toggles authored static visual wrappers separately and evaluates each moving NPC and dropped weapon by its **current** oriented spatial region. `WorldSession` keeps alerted
+or crossed enemies processing even beyond the ordinary sector preload
 range. This must not revive dead actors or bypass an actual closed
 door's physical collision. E sight rays may skip intervening moving
 `CharacterBody3D` actors (with the query exclusion assigned back each

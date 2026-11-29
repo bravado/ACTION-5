@@ -34,11 +34,7 @@ open. The dungeon has no remote return portal or duplicated door.
 **Press E to open the physical barrier and walk through**; the E action
 does not move the player.
 
-`WorldSession` observes the original player's X coordinate on each
-physics tick, with a hysteresis around the common boundary. It
-activates dungeon physics and AI before the player reaches the
-passage, suspends them when the player moves far into the arena,
-and changes room state on *physical crossing*. Original Player,
+`WorldSession` resolves the original player's position against scene-authored, oriented sector footprints on each physics tick, with deterministic overlap selection and hysteresis. It preloads nearby sectors, keeps active pursuers running, and changes sector state on *physical crossing*. Original Player,
 Camera, Health, Combat, Equipment and weapon nodes survive both ways.
 The optional explicit `travel_to()` warp is used for scripted actions
 and test setup, never by the interactive doorway.
@@ -81,10 +77,9 @@ collision and the shared NavigationLink3D; neither the player nor
 the camera is teleported. `RoomVisibility` hides the opposite
 room's render nodes while the gate is closed, even when its floor/AI
 is preloaded for physics. The scene-level
-`DoorAcquisitionFilter` implements the optional
+`WorldSession` open-edge reachability implements the optional
 `allows_acquisition(observer, candidate)` protocol of
-`Action5AITargetSensor`: first discovery is denied across a closed
-gate, but an already-acquired target is retained if the door closes.
+`Action5AITargetSensor`: first discovery is denied when no open route joins the sectors, but an already-acquired target is retained if the door closes.
 This does not bypass the existing world-space combat LoS or collision.
 The generic Interactor may query a near-side door handle through
 `get_interaction_point(actor)`; no door-specific input branch exists.
@@ -103,7 +98,7 @@ Player, equipment and camera are never paused or cloned. Another
 Marker3D portal returns the actor to the arena. The example
 `demo/world/remote_chamber.tscn` is **not** another connected room
 and does not contain a duplicate Player, Combat, Equipment, camera or
-input adapter. `WorldSession` suspends its physical room-threshold
+input adapter. `WorldSession` suspends its connected-sector
 observer only while that detached location is active. A
 `SectorCameraBounds` adapter reframes only on such deliberate
 nonadjacent jumps, never on normal adjacent doorway crossing.
@@ -169,8 +164,7 @@ changes of room position. It excludes tagged detached scene roots,
 releases visual ownership on pickup, and prunes dead weak references
 after room resets. Action5VisibilityController restores surviving visuals
 when targets are removed and prunes freed target/material cache entries.
-Visibility paths remain a scene-composition policy, not an addon core
-dependency.
+Static visual wrappers are marked with the scene-authored group `action5_sector_visual`, while mobile actors and loose pickups resolve spatial membership. Visibility remains a scene-composition policy, not an addon core dependency.
 
 SectorCameraBounds unions the four transformed X/Z corners of local
 profile rectangles across arbitrary additional configured connected
