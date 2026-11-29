@@ -24,8 +24,43 @@
 
 [node name="Arena" type="Node3D"]
 
-[node name="Floor" parent="." instance=ExtResource("prefab_floor") groups=["action5_sector_visual"]]
-position = Vector3(0, -0.2, 0)
+[node name="Floor" type="Node3D" parent="." groups=["action5_sector_visual"]]
+
+[node name="Tile1" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(-10.5, -0.2, -6)
+
+[node name="Tile2" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(-3.5, -0.2, -6)
+
+[node name="Tile3" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(3.5, -0.2, -6)
+
+[node name="Tile4" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(10.5, -0.2, -6)
+
+[node name="Tile5" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(-10.5, -0.2, 0)
+
+[node name="Tile6" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(-3.5, -0.2, 0)
+
+[node name="Tile7" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(3.5, -0.2, 0)
+
+[node name="Tile8" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(10.5, -0.2, 0)
+
+[node name="Tile9" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(-10.5, -0.2, 6)
+
+[node name="Tile10" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(-3.5, -0.2, 6)
+
+[node name="Tile11" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(3.5, -0.2, 6)
+
+[node name="Tile12" parent="Floor" instance=ExtResource("prefab_floor")]
+position = Vector3(10.5, -0.2, 6)
 
 [node name="ArenaNavigation" type="NavigationRegion3D" parent="."]
 script = ExtResource("26_arena_nav")
