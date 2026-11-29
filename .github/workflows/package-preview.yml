@@ -1,0 +1,28 @@
+name: ACTION-5 Package Preview
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install pinned editor
+        env:
+          INSTALL_EXPORT_TEMPLATES: 'false'
+        run: bash ci/install-godot.sh
+      - name: Generate and validate archive
+        run: make package-preview
+      - name: Upload provisional distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: action5-package-preview
+          path: build/packages/
+          if-no-files-found: error
+          retention-days: 14

@@ -86,3 +86,10 @@ serve-web: web
 
 clean-build:
 	rm -rf build
+
+# Preview only; the final distribution boundary is pending LEVEL-07 and D11.
+.PHONY: package-preview
+package-preview:
+	@$(PYTHON) tools/package_addon.py
+	@cd build/packages && sha256sum -c SHA256SUMS
+	@ADDON_ARCHIVE="$(CURDIR)/build/packages/action5-preview-$$(git rev-parse --short=12 HEAD).zip" $(MAKE) blank-addon
