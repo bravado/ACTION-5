@@ -25,30 +25,37 @@ var _initial_ready: bool = false
 
 func _ready() -> void:
     current_sector = initial_sector
+    var pending_connections: Array[Connection] = []
     for child in get_children():
         if child is Region:
-            if child.sector_id == &"" or child.sector_id == &"remote" or _regions.has(child.sector_id) \
-                    or child.level_root() == null or child.bounds_min.x >= child.bounds_max.x \
-                    or child.bounds_min.y >= child.bounds_max.y:
-                push_error("ACTION5: invalid or duplicate sector region " + str(child.name))
+            var errors: Array[String] = child.configuration_errors()
+            if _regions.has(child.sector_id):
+                errors.append("duplicate sector ID: " + str(child.sector_id))
+            for region in _regions.values():
+                if region.level_root() == child.level_root():
+                    errors.append("level root already belongs to another sector")
+            if not errors.is_empty():
+                push_error("ACTION5: %s: %s" % [child.name, "; ".join(errors)])
                 continue
             _regions[child.sector_id] = child
         elif child is Connection:
-            _connections.append(child)
+            pending_connections.append(child)
     if not _regions.has(current_sector):
         push_error("ACTION5: WorldSession initial_sector must resolve to a configured sector")
         set_physics_process(false)
         return
-    for connection in _connections:
-        if not _regions.has(connection.first) or not _regions.has(connection.second) \
-                or connection.first == connection.second:
-            push_error("ACTION5: sector connection requires two distinct registered IDs")
+    for connection in pending_connections:
+        var errors: Array[String] = connection.configuration_errors(_regions)
+        if not errors.is_empty():
+            push_error("ACTION5: %s: %s" % [connection.name, "; ".join(errors)])
             continue
         var gate := connection.door()
+        if gate != null and gate.state_changed.is_connected(_on_door_changed):
+            push_error("ACTION5: a physical door may belong to only one connection")
+            continue
+        _connections.append(connection)
         if gate != null:
             gate.state_changed.connect(_on_door_changed)
-        elif not connection.door_path.is_empty():
-            push_error("ACTION5: sector connection door_path does not resolve")
     if is_instance_valid(player):
         var equipment := player.get_node_or_null("Equipment")
         if equipment != null:
@@ -65,7 +72,7 @@ func regions() -> Array:
 
 
 func connections() -> Array[Connection]:
-    return _connections
+    return _connections.duplicate()
 
 
 func is_sector_active(id: StringName) -> bool:
@@ -111,6 +118,7 @@ func reachable_from(origin: StringName) -> Dictionary:
             if next != &"" and _regions.has(next) and not seen.has(next) and edge.is_open():
                 seen[next] = true
                 pending.append(next)
+    seen.make_read_only()
     _reachable_cache[origin] = seen
     return seen
 
@@ -122,9 +130,18 @@ func allows_acquisition(observer: Node3D, candidate: Node3D) -> bool:
             or current_sector == &"remote":
         return false
     var world := get_parent()
-    if not world.is_ancestor_of(observer) or not world.is_ancestor_of(candidate):
+    if not world.is_ancestor_of(observer) or not world.is_ancestor_of(candidate) \
+            or _is_detached(observer) or _is_detached(candidate):
         return false
     return reachable_from(sector_at(observer.global_position)).has(sector_at(candidate.global_position))
+
+
+func _is_detached(node: Node) -> bool:
+    while node != null and node != get_parent():
+        if node.is_in_group(&"action5_detached_location"):
+            return true
+        node = node.get_parent()
+    return false
 
 
 func _register_existing_actors(region: Region) -> void:
@@ -287,9 +304,9 @@ func reset_sector(id: StringName) -> bool:
     if not _regions.has(id):
         return false
     var region: Region = _regions[id]
-    _clear_loose_in(id)
     if not region.reset():
         return false
+    _clear_loose_in(id)
     _register_existing_actors(region)
     sector_activation_changed.emit(id, region.active)
     topology_changed.emit()
@@ -297,8 +314,8 @@ func reset_sector(id: StringName) -> bool:
 
 
 func _on_weapon_dropped(weapon: Node3D) -> void:
-    if is_instance_valid(weapon):
-        _loose_by_id[weapon.get_instance_id()] = {"sector": current_sector, "weapon": weakref(weapon)}
+    if is_instance_valid(weapon) and not _is_detached(weapon):
+        _loose_by_id[weapon.get_instance_id()] = weakref(weapon)
 
 
 func _on_weapon_picked_up(weapon: Node3D) -> void:
@@ -308,11 +325,10 @@ func _on_weapon_picked_up(weapon: Node3D) -> void:
 
 func _clear_loose_in(id: StringName) -> void:
     for key in _loose_by_id.keys():
-        var entry: Dictionary = _loose_by_id[key]
-        var weapon := entry["weapon"].get_ref() as Node3D
+        var weapon := (_loose_by_id[key] as WeakRef).get_ref() as Node3D
         if not is_instance_valid(weapon):
             _loose_by_id.erase(key)
-        elif entry["sector"] == id:
+        elif not _is_detached(weapon) and sector_at(weapon.global_position) == id:
             _loose_by_id.erase(key)
             if weapon.get("equipment_owner") == null:
                 weapon.free()

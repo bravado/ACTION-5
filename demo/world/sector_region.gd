@@ -25,7 +25,34 @@ func level_root() -> Node3D:
 
 
 func spawn() -> Node3D:
-    return get_node_or_null(spawn_path) as Node3D
+    return get_node_or_null(spawn_path) as Node3D if not spawn_path.is_empty() else null
+
+
+## Inspect scene-owned configuration without mutating it.
+func configuration_errors() -> Array[String]:
+    var errors: Array[String] = []
+    if sector_id == &"" or sector_id == &"remote":
+        errors.append("sector_id must be nonempty and cannot be remote")
+    var root := level_root()
+    if root == null:
+        errors.append("root_path must resolve to a level Node3D")
+    if not bounds_min.is_finite() or not bounds_max.is_finite() \
+            or bounds_min.x >= bounds_max.x or bounds_min.y >= bounds_max.y:
+        errors.append("bounds_min must be finite and smaller than bounds_max")
+    if not spawn_path.is_empty() and not spawn() is Marker3D:
+        errors.append("spawn_path must resolve to a Marker3D")
+    for path in extra_visual_paths:
+        if not get_node_or_null(path) is Node3D:
+            errors.append("extra visual path does not resolve: " + str(path))
+    if root == null:
+        return errors
+    var wrappers := visual_roots()
+    for target in root.find_children("*", "", true, false):
+        if target is Action5VisibilityTarget:
+            for visual in target.visuals():
+                if wrappers.has(visual):
+                    errors.append("wrap camera-controlled visual in a separate sector Node3D: " + str(visual.name))
+    return errors
 
 
 ## Signed distance: negative inside; Euclidean distance outside. Root scale

@@ -18,6 +18,17 @@ func other(id: StringName) -> StringName:
     return &""
 
 
+func configuration_errors(regions: Dictionary) -> Array[String]:
+    var errors: Array[String] = []
+    if first == second or not regions.has(first) or not regions.has(second):
+        errors.append("connection requires two distinct registered sector IDs")
+    if not door_path.is_empty():
+        var gate := door()
+        if gate == null or not gate.has_signal(&"state_changed") or not ("open" in gate):
+            errors.append("door_path must resolve to a WorldDoor-compatible node")
+    return errors
+
+
 func is_open() -> bool:
     var gate := door()
     return door_path.is_empty() or (gate != null and bool(gate.get("open")))

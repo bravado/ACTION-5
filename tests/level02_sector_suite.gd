@@ -16,6 +16,16 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     var third := (load("res://tests/fixtures/rotated_sector.tscn") as PackedScene).instantiate() as Node3D
     third.position = Vector3(26, 0, -15.5)
     third.rotation.y = PI * 0.25
+    # The sector owns a parent wrapper; camera policy owns only its mesh.
+    var floor_wrapper := third.get_node("Floor") as Node3D
+    var floor_mesh := floor_wrapper.get_node("Mesh") as MeshInstance3D
+    var view_policy := Action5VisibilityPolicy.new()
+    view_policy.hidden_modes = 1
+    view_policy.fade_modes = 6
+    var view_target := Action5VisibilityTarget.new()
+    view_target.policy = view_policy
+    view_target.visual_root_path = ^".."
+    floor_mesh.add_child(view_target)
     stage.add_child(third)
     var dungeon := stage.get_node("EncounterSector") as Node3D
     # Author a real opening at the north side for this fixture.
@@ -49,6 +59,24 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     var hp: Node = actor.get_node("Health")
     hp.set("max_health", 10000.0)
     hp.set("current_health", 10000.0)
+    verify.call(region.configuration_errors().is_empty() and edge.configuration_errors({
+        &"arena": true, &"encounter": true, &"rotated": true}).is_empty(),
+        "LEVEL-02 correctly authored region and edge pass configuration checks")
+    var invalid := Connection.new()
+    invalid.first = &"rotated"
+    invalid.second = &"rotated"
+    invalid.door_path = ^"MissingDoor"
+    session.add_child(invalid)
+    verify.call(invalid.configuration_errors({&"rotated": true}).size() == 2,
+        "LEVEL-02 malformed edge diagnoses same endpoint and missing door")
+    invalid.free()
+    var original_extra_paths := region.extra_visual_paths.duplicate()
+    region.extra_visual_paths.append(^"../../RotatedSector/Floor/Mesh")
+    verify.call(not region.configuration_errors().is_empty(),
+        "LEVEL-02 direct camera/sector visibility ownership conflict is rejected")
+    region.extra_visual_paths.assign(original_extra_paths)
+    verify.call(session.reachable_from(&"arena").is_read_only(),
+        "LEVEL-02 callers cannot mutate cached graph reachability")
     verify.call(session.regions().size() == 3 and session.sector_at(third.global_position) == &"rotated",
         "LEVEL-02 third rotated PackedScene uses the same region resolver")
     verify.call(session.sector_at(stage.to_global(Vector3(14.1, 0, 0)), &"arena") == &"arena"
@@ -70,7 +98,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     for index in range(5):
         views.switch_view(index)
         await tree.process_frame
-        verify.call(not floor_node.is_visible_in_tree(),
+        verify.call(not floor_node.is_visible_in_tree() and not floor_mesh.is_visible_in_tree(),
             "LEVEL-02 closed third room stays hidden in view %d" % (index + 1))
     views.switch_view(1)
     await _ticks(tree, 3)
@@ -80,6 +108,15 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
         "LEVEL-02 closed edge denies discovery")
     verify.call(second_gate.call("interact", actor), "LEVEL-02 rotated physical gate opens")
     await _ticks(tree, 3)
+    verify.call(floor_mesh.is_visible_in_tree(), "LEVEL-02 open room restores camera-controlled mesh")
+    views.switch_view(3)
+    await tree.process_frame
+    verify.call(floor_node.visible and not floor_mesh.is_visible_in_tree(),
+        "LEVEL-02 camera hide still applies inside open sector")
+    views.switch_view(1)
+    await tree.process_frame
+    actor.global_position = stage.to_global(Vector3(26, 0.15, -6.0))
+    actor.velocity = Vector3.ZERO
     verify.call(floor_node.visible and session.allows_acquisition(actor, third.get_node("Arrival"))
         and not session.reachable_from(&"rotated").has(&"arena"),
         "LEVEL-02 open edge reveals connected level while another closed edge stays hidden")
@@ -106,5 +143,30 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     verify.call(session.travel_to(actor, &"encounter") and session.travel_to(actor, &"rotated")
         and third.get_instance_id() == original_third_id,
         "LEVEL-02 persistent revisit retains third scene and original actor")
+    # Drop two real weapons, then move one into another sector. Fresh entry
+    # removes loose items by spatial ownership and never carried inventory.
+    var equipment := actor.get_node("Equipment")
+    var loose := (load("res://demo/equipment/bat.tscn") as PackedScene).instantiate() as Node3D
+    stage.add_child(loose)
+    loose.global_position = actor.global_position + Vector3(0.4, 0, 0)
+    verify.call(equipment.call("pickup", loose) and equipment.call("equip", loose)
+        and equipment.call("drop_current"), "LEVEL-02 third room accepts a real dropped weapon")
+    var moved := (load("res://demo/equipment/shovel.tscn") as PackedScene).instantiate() as Node3D
+    stage.add_child(moved)
+    moved.global_position = actor.global_position + Vector3(-0.4, 0, 0)
+    verify.call(equipment.call("pickup", moved) and equipment.call("equip", moved)
+        and equipment.call("drop_current"), "LEVEL-02 second real drop can move between regions")
+    moved.global_position = stage.get_node("Arena/ArenaSpawn").global_position
+    var carried := (load("res://demo/equipment/gun.tscn") as PackedScene).instantiate() as Node3D
+    stage.add_child(carried)
+    carried.global_position = actor.global_position + Vector3(0, 0, 0.4)
+    verify.call(equipment.call("pickup", carried), "LEVEL-02 real inventory remains shared")
+    region.reset_scene = load("res://tests/fixtures/rotated_sector.tscn")
+    session.set_entry_policy(&"rotated", 1)
+    verify.call(session.travel_to(actor, &"encounter") and session.travel_to(actor, &"rotated")
+        and not is_instance_valid(third) and not is_instance_valid(loose)
+        and is_instance_valid(moved) and equipment.inventory.has(carried)
+        and actor.get_instance_id() == actor_id,
+        "LEVEL-02 fresh rotated room replaces only destination and its spatial drops")
     stage.queue_free()
     await tree.process_frame
