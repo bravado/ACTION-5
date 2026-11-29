@@ -15,7 +15,7 @@ func _bake() -> void:
     mesh.agent_height = 1.8
     mesh.agent_radius = 0.5
     mesh.agent_max_climb = 0.3
-    mesh.filter_baking_aabb = AABB(-14, -0.5, -9, 28, 4, 18)
+    mesh.filter_baking_aabb = AABB(Vector3(-14, -0.5, -9), Vector3(28, 4, 18))
     var source := NavigationMeshSourceGeometryData3D.new()
     NavigationServer3D.parse_source_geometry_data(mesh, source, arena)
     NavigationServer3D.bake_from_source_geometry_data(mesh, source)
