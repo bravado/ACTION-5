@@ -18,7 +18,11 @@ func _has(report: Dictionary, substring: String) -> bool:
 
 func run_tests(tree: SceneTree, level: Node3D, verify: Callable) -> void:
     var authored: Node3D = (load("res://demo/world/arena.tscn") as PackedScene).instantiate()
-    verify.call(authored.get_node_or_null("Floor/CollisionShape3D") is CollisionShape3D
+    var floor_shapes := authored.get_node("Floor").find_children("*", "CollisionShape3D", true, false)
+    var physical_floor := not floor_shapes.is_empty()
+    for shape in floor_shapes:
+        physical_floor = physical_floor and shape.get_parent() is StaticBody3D and shape.shape != null and not shape.disabled
+    verify.call(physical_floor
         and authored.get_node_or_null("Player") == null
         and authored.get_node_or_null("ViewManager") == null,
         "LEVEL-01 arena is independently authored without world services")
