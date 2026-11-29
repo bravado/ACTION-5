@@ -408,7 +408,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     # and removes loose weapons dropped there, but preserves Player/Gun.
     player.global_position = door.global_position + Vector3(-1.5, 0.15, 0)
     await _physics_frames(tree, 3)
-    world.set("dungeon_entry_policy", 1)
+    world.set_entry_policy(&"encounter", 1)
     player.global_position = door.global_position + Vector3(1.5, 0.15, 0)
     await _physics_frames(tree, 3)
     await _frames(tree, 2)
@@ -425,7 +425,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
         and stage.get_node("EncounterDoor").get_instance_id() == arena_door_id
         and arena_door_mesh.visible,
         "Fresh dungeon state never recreates the shared boundary door")
-    world.set("arena_entry_policy", 1)
+    world.set_entry_policy(&"arena", 1)
     player.global_position = door.global_position + Vector3(-1.5, 0.15, 0)
     await _physics_frames(tree, 3)
     await _frames(tree, 2)
@@ -459,8 +459,8 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     # P1: the weapon's original world parent can be freed while the
     # weapon is carried. Equipment must still drop it into the active
     # connected world, and the dropped prefab remains interactable.
-    world.set("arena_entry_policy", 0)
-    world.set("dungeon_entry_policy", 0)
+    world.set_entry_policy(&"arena", 0)
+    world.set_entry_policy(&"encounter", 0)
     var dungeon_loot := (
         load("res://demo/equipment/shovel.tscn") as PackedScene
     ).instantiate() as Node3D
@@ -475,7 +475,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     player.global_position = stage.to_global(Vector3(-7, 0.15, 3.0))
     await _physics_frames(tree, 3)
     var destroyed_source: Node3D = encounter
-    verify.call(bool(world.call("_reset_encounter")) and not is_instance_valid(destroyed_source)
+    verify.call(bool(world.call("reset_sector", &"encounter")) and not is_instance_valid(destroyed_source)
         and equipment.inventory.has(dungeon_loot),
         "Start-fresh replacement frees the original weapon parent but preserves inventory")
     verify.call(bool(equipment.call("drop_current"))

@@ -48,7 +48,7 @@ func _ready() -> void:
     if is_instance_valid(locations):
         locations.location_changed.connect(_on_location_changed)
     if is_instance_valid(session):
-        session.encounter_activation_changed.connect(_on_encounter_activated)
+        session.sector_activation_changed.connect(_on_sector_activated)
     get_tree().node_added.connect(_on_node_added)
     _on_view_changed(views.current_profile, null)
 
@@ -73,7 +73,7 @@ func _on_location_changed(_old: StringName, _new: StringName, _root: Node3D) -> 
         _sync_lane()
 
 
-func _on_encounter_activated(active: bool) -> void:
+func _on_sector_activated(_id: StringName, active: bool) -> void:
     if active and _side_active:
         call_deferred("_sync_lane")
 
@@ -254,7 +254,7 @@ func _exit_tree() -> void:
             and locations.location_changed.is_connected(_on_location_changed):
         locations.location_changed.disconnect(_on_location_changed)
     if is_instance_valid(session) \
-            and session.encounter_activation_changed.is_connected(_on_encounter_activated):
-        session.encounter_activation_changed.disconnect(_on_encounter_activated)
+            and session.sector_activation_changed.is_connected(_on_sector_activated):
+        session.sector_activation_changed.disconnect(_on_sector_activated)
     if get_tree().node_added.is_connected(_on_node_added):
         get_tree().node_added.disconnect(_on_node_added)

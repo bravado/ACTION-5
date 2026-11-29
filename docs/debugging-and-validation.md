@@ -77,7 +77,7 @@ The isolated fixture now instantiates the example, verifies floor contact and ac
 
 ## Level diagnostics
 
-Call `Validator.validate_level(level_root, true, true, [^"Arrival"])` explicitly to inspect an authored level for static collision, navigation, configured marker paths and visibility target ownership. Pass false for collision/navigation on decorative scenes and omit marker paths when not needed. A missing baked navigation mesh is a warning because the reference arena creates its navigation at runtime. The check is read-only and performs no per-frame work. It does not validate arbitrary sector traversal (LEVEL-02).
+Call `Validator.validate_level(level_root, true, true, [^"Arrival"])` explicitly to inspect an authored level for static collision, navigation, configured marker paths and visibility target ownership. Pass false for collision/navigation on decorative scenes and omit marker paths when not needed. A missing baked navigation mesh is a warning because the reference arena creates its navigation at runtime. The check is read-only and performs no per-frame work. It validates the level contents, not the connected-sector graph or traversal. Those are covered by the LEVEL-02 scene regression suite.
 
 ## World geometry diagnostics
 

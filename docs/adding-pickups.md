@@ -107,7 +107,7 @@ editor or with `make run`:
   attack registration, mount availability and the equipped slots.
 - Drop it with **G**, pick up the **same instance** again, and switch views.
   The pickup and equipment logic should not depend on camera mode.
-- For a configured arena slot, set `WorldSession.arena_entry_policy`
+- For a configured arena slot, set the `ArenaRegion.entry_policy` Inspector property under `WorldSession`
   to **Start fresh**, leave the arena and return. Confirm that the authored
   pickup is back at its original transform while a carried original stays
   in inventory. With **Restore previous**, it should not respawn simply

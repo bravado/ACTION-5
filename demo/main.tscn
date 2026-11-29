@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://demo/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://demo/player.tscn" id="2_player"]
@@ -20,7 +20,8 @@
 [ext_resource type="Script" path="res://addons/action5/interactions/interactor.gd" id="19_interactor"]
 [ext_resource type="Script" path="res://demo/world/sector_camera_bounds.gd" id="22_bounds"]
 [ext_resource type="Script" path="res://demo/interactions/roof_visibility.gd" id="23_roof_overlay"]
-[ext_resource type="Script" path="res://demo/interactions/door_acquisition_filter.gd" id="24_gate_sensor"]
+[ext_resource type="Script" path="res://demo/world/sector_region.gd" id="24_region"]
+[ext_resource type="Script" path="res://demo/world/sector_connection.gd" id="94_connection"]
 [ext_resource type="Script" path="res://demo/world/room_visibility.gd" id="25_room_visibility"]
 [ext_resource type="Script" path="res://demo/world/location_manager.gd" id="27_location_manager"]
 [ext_resource type="Script" path="res://demo/interactions/location_portal.gd" id="28_location_portal"]
@@ -103,9 +104,6 @@ script = ExtResource("14_door")
 keep_visual_when_open = true
 barrier_visual_path = NodePath("BarrierMesh")
 
-[node name="AcquisitionFilter" type="Node" parent="EncounterDoor"]
-script = ExtResource("24_gate_sensor")
-
 [node name="Body" type="StaticBody3D" parent="EncounterDoor"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EncounterDoor/Body"]
@@ -161,7 +159,32 @@ position = Vector3(30.5, 0.15, 0.0)
 
 [node name="WorldSession" type="Node" parent="."]
 script = ExtResource("18_session")
-encounter_scene = ExtResource("15_encounter")
+initial_sector = &"arena"
+
+[node name="ArenaRegion" type="Node" parent="WorldSession"]
+script = ExtResource("24_region")
+sector_id = &"arena"
+root_path = NodePath("../../Arena")
+spawn_path = NodePath("../../Arena/ArenaSpawn")
+bounds_min = Vector2(-14, -9)
+bounds_max = Vector2(14, 9)
+always_active = true
+extra_visual_paths = Array[NodePath]([NodePath("../../PassageFloor"), NodePath("../../RemotePortal")])
+
+[node name="EncounterRegion" type="Node" parent="WorldSession"]
+script = ExtResource("24_region")
+sector_id = &"encounter"
+root_path = NodePath("../../EncounterSector")
+spawn_path = NodePath("../../EncounterSpawn")
+bounds_min = Vector2(-12, -8)
+bounds_max = Vector2(12, 8)
+reset_scene = ExtResource("15_encounter")
+
+[node name="ArenaEncounter" type="Node" parent="WorldSession"]
+script = ExtResource("94_connection")
+first = &"arena"
+second = &"encounter"
+door_path = NodePath("../../EncounterDoor")
 
 [node name="LocationManager" type="Node" parent="."]
 script = ExtResource("27_location_manager")

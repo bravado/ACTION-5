@@ -38,12 +38,18 @@ Village (Node3D)
 ```
 
 The reference arena is independently editable at `demo/world/arena.tscn`, alongside `demo/world/encounter_sector.tscn`. Both are instanced under `demo/main.tscn`, which owns the single player, camera, shared physical gate, passage slab, remote portal and world services. Arena-local pickup reset configuration and spawn markers remain inside the arena. The arena retains its original demonstration navigation quad; bake detailed navigation when authoring new maps. The current demo uses two connected areas plus cached detached locations.
-The demo's fixed sector-crossing threshold, camera bounds and room-occlusion
-arrays are **composition-specific**, not required level interfaces. New
-connected geometries must configure those demo systems or use their own
-scene adapters. The visibility integration does not convert the demo's hand-built
-geometry into a GridMap or change its navigation topology. The
-follow-up work is tracked in [level authoring issue #41](https://github.com/bravado/ACTION-5/issues/41).
+## Connect levels in the editor
+
+The demo WorldSession composes region and connection nodes; it does not require a custom level root or a geometry format.
+
+1. Instance the level under the shared world. Keep its root at unit scale; yaw rotation and translation are supported.
+2. Add a plain Node under WorldSession with `demo/world/sector_region.gd`. Set a unique `sector_id`, `root_path`, local X/Z `bounds_min` and `bounds_max`, and optional `spawn_path` for scripted travel. The oriented footprint is independent of colliders. The resolver selects the deepest containing footprint, or the nearest if outside all footprints; ties use author order. The current region is retained within the configured hysteresis margin. A region is preloaded within the configured distance, or while its live pursuing enemies need it.
+3. Group the level's top-level static visual wrappers as `action5_sector_visual` (e.g. floor, wall StaticBody3D, imported Node3D wrapper, light or prop). Keep mobile enemy and weapon roots outside these wrappers; their visibility follows their current spatial region. Use `extra_visual_paths` only for shared scene-composition props, not per-mesh lists. Wrap a MeshInstance3D or GridMap targeted by camera visibility in a parent Node3D so the two policies affect different nodes.
+4. Add a Node under WorldSession with `demo/world/sector_connection.gd`; set `first` and `second` to sector IDs, and `door_path` to the shared physical WorldDoor (empty for an ungated opening). A door is responsible for its collider and NavigationLink3D. Invalid endpoints and missing or incompatible doors are reported and excluded; a door may belong to only one connection. Region validation reports invalid bounds, missing markers and direct camera/sector visibility ownership overlap. Open connections permit reachability/discovery; a closed connection cuts the graph unless another open route exists. This is room-level occlusion, not optical portal ray tracing. Use actual wall geometry for physical obstruction.
+5. Choose each region's Entry Policy. Restore Previous keeps the scene instance. Start Fresh either restores scene-owned state participants or replaces the region with its optional `reset_scene`. Inventory stays on the shared player. Loose drops are cleared according to their current spatial region, not where they were originally dropped; cached detached locations manage their own items. Use scene-local spawn markers for replacement scenes.
+6. Bake navigation and create the required physical doorway/opening; add a NavigationLink3D when needed. Camera bounds are unioned from the same configured region roots. Connected walking never calls scripted travel.
+
+The reference third rotated footprint is exercised in `tests/level02_sector_suite.gd`. More elaborate shapes can be composed as smaller oriented sectors; this adapter is horizontal, not a stacked-floor or arbitrary polygon resolver. Side-scroller lane remains a game-specific world-X/Z policy; author a straight reachable lane if the same map must be playable in that mode.
 
 ## Visibility policies
 
@@ -88,8 +94,7 @@ Do **not** overlap multiple VisibilityTargets on the same mesh; each
 visual must have one presenter owner. `RoomVisibility` operates at the
 parent scene level; this view policy does not override a hidden room or
 change enemy discovery, physical doors, collision, navigation or raycasts.
-For nontrivial room occlusion (including closed-door hiding), continue
-using the game-level room-visibility adapter separately.
+For room occlusion, the game-level adapter uses authored sector visual wrappers and door connectivity separately from camera fading.
 
 ## Runtime and performance
 

@@ -1,6 +1,6 @@
 # Agent Instructions — ACTION-5
 
-Read `PLAN.md` completely before implementing anything. Follow D01–D12 and their explicit exit gates. **D01–D09-02 are implemented:** D06 supplies Bat/Shovel/Gun equipment, D07 supplies camera-independent NPC AI, D08 supplies the persistent world and physical gate/portals, and D09-01 supplies the playable EXIT reference, HUD and view-local controls. **D09-03 HUD is merged; D10 tooling and LEVEL-01 scene composition follow the documented validation gates.** Keep D08 world/scene policy outside reusable Actor, Movement, Combat, Equipment, AI and Camera core components. Standalone move examples remain optional and independently testable.
+Read `PLAN.md` completely before implementing anything. Follow D01–D12 and their explicit exit gates. **D01–D09-02 are implemented:** D06 supplies Bat/Shovel/Gun equipment, D07 supplies camera-independent NPC AI, D08 supplies the persistent world and physical gate/portals, and D09-01 supplies the playable EXIT reference, HUD and view-local controls. **D09-03 HUD, D10 tooling and LEVEL-01 scene composition are merged.** Keep D08 world/scene policy outside reusable Actor, Movement, Combat, Equipment, AI and Camera core components. Standalone move examples remain optional and independently testable.
 
 ## Product invariant
 
@@ -495,14 +495,14 @@ frustum and produces a distracting tint over only the upper half of
 the screen. `demo/interactions/roof_visibility.gd` now owns a
 **full-viewport, non-interactive ColorRect** in a scene-local
 CanvasLayer (layer 0, below the HUD in layer 1). It displays the tint
-only inside the dungeon in views 1/2/3/5; first person (view 4) and
+only inside the dungeon in views 2/3/4/5; first person (view 1) and
 the arena are clear. Do not reintroduce a 3D roof mesh, disable its
 physical ceiling collider or tie rendering to combat/navigation.
 Regress full-viewport anchors, view/sector changes, no mouse blocking
 and physical collision in `tests/d08_world_suite.gd`. Keep local
 fill lights subtle so the scene isn't washed out.
 D08–D09-02 are part of the implemented scene-composition baseline.
-Future D10 diagnostics must inspect, not rewrite, the shared movement,
+D10 diagnostics must inspect, not rewrite, the shared movement,
 combat, camera, equipment or animation cores.
 
 The D07 merged baseline passed 1,018/1,018 pinned Godot assertions and
@@ -572,19 +572,15 @@ Closed physical doors must be **opaque** to players and enemy discovery.
 The scene-local `RoomVisibility` component separately hides the
 other room's visuals in every camera while keeping floor collision
 and NPC state; proximity-driven physics preloading is NOT permission
-to render the other room or acquire targets. `DoorAcquisitionFilter`
-is composed into the two enemies' `Action5AITargetSensor` by
-WorldSession. This is an optional `allows_acquisition(actor, target)`
+to render the other room or acquire targets. The `WorldSession` acquisition gate is composed into each registered sector enemy's `Action5AITargetSensor`. This is an optional `allows_acquisition(actor, target)`
 port applied **only on first discovery**; never clear an acquired
 target on closure. The existing Health, Combat, Navigation, Movement
 and line-of-sight systems continue to enforce attacks and walls.
 A key nuance: a D07 enemy may WALK across the open doorway,
 and the player can close it behind the enemy. Never hide the whole
 `EncounterSector` root for a closed door: that would hide or suspend
-an already crossed enemy. `RoomVisibility` toggles the static dungeon
-visual subtrees separately and evaluates each moving NPC and dropped
-weapon by its **current** world X side. `WorldSession` keeps alerted
-or crossed enemies processing even beyond the ordinary dungeon preload
+an already crossed enemy. `RoomVisibility` toggles authored static visual wrappers separately and evaluates each moving NPC and dropped weapon by its **current** oriented spatial region. `WorldSession` keeps alerted
+or crossed enemies processing even beyond the ordinary sector preload
 range. This must not revive dead actors or bypass an actual closed
 door's physical collision. E sight rays may skip intervening moving
 `CharacterBody3D` actors (with the query exclusion assigned back each
@@ -841,6 +837,10 @@ references; preserve only the settings-file migration.
 
 ## LEVEL-01 scene composition
 
-The reference `demo/world/arena.tscn` owns its local geometry, navigation, target dummies, pickups, pickup snapshots and spawn marker. `demo/main.tscn` instantiates it and the encounter; it retains shared connections and persistent services. Keep level roots ordinary Node3D/PackedScene, with no mandatory subclass. Use the opt-in `Action5ConfigValidator.validate_level` for level diagnostics. Arbitrary sector boundaries remain LEVEL-02 (#43).
+The reference `demo/world/arena.tscn` owns its local geometry, navigation, target dummies, pickups, pickup snapshots and spawn marker. `demo/main.tscn` instantiates it and the encounter; it retains shared connections and persistent services. Keep level roots ordinary Node3D/PackedScene, with no mandatory subclass. Use the opt-in `Action5ConfigValidator.validate_level` for level diagnostics. LEVEL-02 (#43) uses authored oriented sector footprints and explicit door connections; see the level authoring guide.
 
 D10 geometry debug tools are created on demand (F8) and must disable all polling when hidden. The standalone fixture in `tests/fixtures/blank_project/` is intentionally ignored by the parent editor and copied into a temporary project by `make blank-addon`; it verifies actual movement and five-view selection without demo dependencies.
+
+## LEVEL-02 composition
+
+Use `SectorRegion` (script `demo/world/sector_region.gd`) and `SectorConnection` scene nodes under WorldSession. Keep authored static visual wrappers in `action5_sector_visual`, keep mobile actors outside those wrappers, and keep physical WorldDoor and navigation independent of sector visibility. Do not add named-room branches to WorldSession, RoomVisibility, or the camera/AI core. Region IDs in the demo objective/roof adapters remain intentional game-specific presentation. The resolver is an oriented horizontal footprint, not a full 3D streaming system; see `docs/level-authoring.md`.

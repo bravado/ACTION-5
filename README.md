@@ -240,8 +240,8 @@ The generic `Action5Interactor` accepts optional near-side
 `get_interaction_point(actor)` handles for large opaque doors. AI
 `Action5AITargetSensor` has an optional
 `allows_acquisition(observer, candidate)` filter; the example
-`DoorAcquisitionFilter` is plugged in by the demo WorldSession, not
-hardcoded into AI/movement/combat cores. Tests:
+`WorldSession` implements open-door graph reachability via that port, not
+hardcoded into AI/movement/combat cores. See [level authoring](docs/level-authoring.md#connect-levels-in-the-editor) for adding oriented sectors and physical connections. Tests:
 `tests/d08_connections_suite.gd` (real E input, visibility, aggro,
 remote cached visits), `tests/d08_world_suite.gd` (inventory, fresh
 entry and door physics), and `tests/d08_camera_sector_suite.gd`.
