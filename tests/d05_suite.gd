@@ -353,6 +353,7 @@ func run_tests(tree: SceneTree, level: Node3D, verify: Callable) -> void:
     # A render FPS cap changes neither the fixed 60 Hz combat phase indices
     # nor the number of active hit-query ticks.
     var previous_fps: int = Engine.max_fps
+    var reference_trace: Array[String] = []
     for fps in [30, 60, 120]:
         Engine.max_fps = fps
         var observed: Array[String] = []
@@ -367,6 +368,11 @@ func run_tests(tree: SceneTree, level: Node3D, verify: Callable) -> void:
         verify.call(observed.has("active:0") and observed.has("recovery:2")
             and combat.current_attack == null,
             "D05 at render FPS %d preserves exact 60Hz active/recovery tick boundaries" % fps)
+        if fps == 30:
+            reference_trace = observed.duplicate()
+        else:
+            verify.call(observed == reference_trace,
+                "D11 identical complete combat phase trace at FPS %d" % fps)
     Engine.max_fps = previous_fps
 
     # The second action buffers while the first is active. Its own timeline
