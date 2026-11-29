@@ -43,13 +43,13 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     var melee := room.get_node("Melee") as CharacterBody3D
     var sensor: Node = melee.get_node("TargetSensor")
     var ai: Node = melee.get_node("AIController")
-    var filter: Node = door.get_node("AcquisitionFilter")
+    var filter: Node = session
     var interactor: Node = stage.get_node("Interactor")
 
     player.global_position = door.global_position + Vector3(-1.5, 0.15, 0)
     player.velocity = Vector3.ZERO
     await _ticks(tree, 9)
-    verify.call(bool(session.get("_encounter_active")) and not room.get_node("Floor").visible
+    verify.call(session.is_sector_active(&"encounter") and not room.get_node("Floor").visible
         and not bool(door.get("open")) and panel.visible,
         "Closed connected gate preloads room collision but hides opposite room rendering")
     verify.call(sensor.get("_acquisition_gate") == filter

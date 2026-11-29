@@ -7,9 +7,8 @@ extends Node
 const ProfileScript = preload("res://addons/action5/camera/view_profile.gd")
 
 @export var view_manager_path: NodePath = ^"../ViewManager"
-## Scene composition supplies connected roots; the parent is always sector 0.
-## No assumption that the extra levels have the same world rotation.
-@export var connected_sector_paths: Array[NodePath] = [^"../EncounterSector"]
+## Read the same authored connected regions used by membership.
+@export var session_path: NodePath = ^"../WorldSession"
 @export var location_manager_path: NodePath = ^"../LocationManager"
 @export var detached_half_size: Vector2 = Vector2(9.0, 6.0)
 
@@ -25,13 +24,15 @@ func _ready() -> void:
     if originals.is_empty():
         push_error("ACTION5: SectorCameraBounds needs initialized profiles")
         return
-    var sectors: Array[Node3D] = [get_parent() as Node3D]
-    for path in connected_sector_paths:
-        var sector: Node3D = get_node_or_null(path) as Node3D
-        if not is_instance_valid(sector):
-            push_error("ACTION5: Invalid connected sector path: " + str(path))
-            return
-        sectors.append(sector)
+    var sectors: Array[Node3D] = []
+    var session := get_node_or_null(session_path)
+    if session != null:
+        for region in session.regions():
+            var root: Node3D = region.level_root()
+            if root != null:
+                sectors.append(root)
+    if sectors.is_empty():
+        sectors.append(get_parent() as Node3D)
     for i in range(originals.size()):
         var profile := originals[i] as ProfileScript
         if profile == null:

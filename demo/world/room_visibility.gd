@@ -6,48 +6,24 @@ extends Node
 ## are checked for boundary changes on physics ticks.
 
 @export var session_path: NodePath = ^"../WorldSession"
-@export var door_path: NodePath = ^"../EncounterDoor"
-@export var dungeon_path: NodePath = ^"../EncounterSector"
 @export var equipment_path: NodePath = ^"../Player/Equipment"
-@export var arena_visual_paths: Array[NodePath] = [
-    ^"../Arena/Floor", ^"../Arena/NorthWall", ^"../Arena/SouthWall", ^"../Arena/WestWall",
-    ^"../Arena/EastWall", ^"../PassageFloor", ^"../Arena/PillarA", ^"../Arena/PillarB",
-    ^"../Arena/Ramp", ^"../Arena/LowStep", ^"../Arena/NearDummy", ^"../Arena/FarDummy",
-    ^"../Arena/LightSwitch", ^"../RemotePortal"
-]
-@export var dungeon_visual_paths: Array[NodePath] = [
-    ^"../EncounterSector/Floor",
-    ^"../EncounterSector/Obstacle",
-    ^"../EncounterSector/NorthWall",
-    ^"../EncounterSector/SouthWall",
-    ^"../EncounterSector/EastWall",
-    ^"../EncounterSector/Roof",
-    ^"../EncounterSector/TraversalFixture",
-    ^"../EncounterSector/DungeonFillLight",
-    ^"../EncounterSector/DungeonCombatLight",
-    ^"../EncounterSector/ExitTerminal"
-]
-
 @onready var session: Node = get_node_or_null(session_path)
-@onready var door: Node3D = get_node_or_null(door_path) as Node3D
-@onready var dungeon: Node3D = get_node_or_null(dungeon_path) as Node3D
 @onready var equipment: Node = get_node_or_null(equipment_path)
 
 ## Instance id => {node: WeakRef, visible: original bool}.
 var _original_visibility: Dictionary = {}
 ## Instance id => WeakRef of CONNECTED-room loose pickup.
 var _ground_weapons: Dictionary = {}
-var _show_arena: bool = true
-var _show_dungeon: bool = false
+var _visible_sectors: Dictionary = {}
 
 
 func _ready() -> void:
-    if not is_instance_valid(session) or not is_instance_valid(door):
-        push_error("ACTION5: RoomVisibility needs WorldSession and a physical door")
+    if not is_instance_valid(session):
+        push_error("ACTION5: RoomVisibility needs WorldSession")
         return
     session.sector_changed.connect(_on_sector_changed)
-    session.encounter_activation_changed.connect(_on_encounter_activation_changed)
-    door.state_changed.connect(_on_door_changed)
+    session.sector_activation_changed.connect(_on_sector_activation_changed)
+    session.topology_changed.connect(refresh)
     if is_instance_valid(equipment):
         equipment.weapon_dropped.connect(_on_weapon_dropped)
         equipment.weapon_picked_up.connect(_on_weapon_picked_up)
@@ -83,41 +59,33 @@ func _prune_visibility() -> void:
 
 
 func refresh() -> void:
-    if not is_instance_valid(session) or not is_instance_valid(door):
+    if not is_instance_valid(session):
         return
     _prune_visibility()
-    if not is_instance_valid(dungeon):
-        dungeon = get_node_or_null(dungeon_path) as Node3D
-    var sector: StringName = session.get("current_sector")
-    var opened: bool = bool(door.get("open"))
-    var in_arena: bool = sector == &"arena"
-    var in_dungeon: bool = sector == &"encounter"
-    _show_arena = in_arena or (in_dungeon and opened)
-    _show_dungeon = in_dungeon or (in_arena and opened
-        and bool(session.get("_encounter_active")))
-    # The parent remains active for NPCs that already walked into arena.
-    if is_instance_valid(dungeon):
-        dungeon.visible = true
-    door.visible = in_arena or in_dungeon
-    for path in arena_visual_paths:
-        _set_visual(get_node_or_null(path) as Node3D, _show_arena)
-    for path in dungeon_visual_paths:
-        _set_visual(get_node_or_null(path) as Node3D, _show_dungeon)
+    _visible_sectors.clear()
+    var reachable: Dictionary = session.reachable_from(session.current_sector)
+    for region in session.regions():
+        var id: StringName = region.sector_id
+        var show: bool = reachable.has(id) and region.active
+        _visible_sectors[id] = show
+        for piece in region.visual_roots():
+            _set_visual(piece, show)
+    for edge in session.connections():
+        var gate: Node3D = edge.door()
+        if gate != null:
+            _set_visual(gate, bool(_visible_sectors.get(edge.first, false))
+                or bool(_visible_sectors.get(edge.second, false)))
     _refresh_mobile_enemies()
     _refresh_ground_weapons()
 
 
 func _refresh_mobile_enemies() -> void:
-    if not is_instance_valid(dungeon) or not is_instance_valid(session):
+    if not is_instance_valid(session):
         return
-    var root := get_parent() as Node3D
-    var boundary: float = float(session.get("passage_boundary_x"))
-    for child in dungeon.get_children():
-        var actor := child as Node3D
-        if actor == null or not actor.is_in_group("action5_enemy"):
-            continue
-        var in_dungeon: bool = root.to_local(actor.global_position).x > boundary
-        _set_visual(actor, _show_dungeon if in_dungeon else _show_arena)
+    for region in session.regions():
+        for actor in session.sector_actors(region):
+            var id: StringName = session.sector_at(actor.global_position)
+            _set_visual(actor, bool(_visible_sectors.get(id, false)))
 
 
 func _is_connected_pickup(weapon: Node3D) -> bool:
@@ -146,10 +114,8 @@ func _update_pickup(weapon: Node3D) -> void:
     if not is_instance_valid(weapon) or not weapon.is_inside_tree() \
             or weapon.get("equipment_owner") != null:
         return
-    var root := get_parent() as Node3D
-    var boundary: float = float(session.get("passage_boundary_x"))
-    var in_dungeon: bool = root.to_local(weapon.global_position).x > boundary
-    _set_visual(weapon, _show_dungeon if in_dungeon else _show_arena)
+    var id: StringName = session.sector_at(weapon.global_position)
+    _set_visual(weapon, bool(_visible_sectors.get(id, false)))
 
 
 func _update_ground_weapons() -> void:
@@ -207,11 +173,7 @@ func _on_sector_changed(_before: StringName, _after: StringName) -> void:
     refresh()
 
 
-func _on_encounter_activation_changed(_active: bool) -> void:
-    refresh()
-
-
-func _on_door_changed(_open: bool, _locked: bool) -> void:
+func _on_sector_activation_changed(_id: StringName, _active: bool) -> void:
     refresh()
 
 
@@ -219,10 +181,10 @@ func _exit_tree() -> void:
     if is_instance_valid(session):
         if session.sector_changed.is_connected(_on_sector_changed):
             session.sector_changed.disconnect(_on_sector_changed)
-        if session.encounter_activation_changed.is_connected(_on_encounter_activation_changed):
-            session.encounter_activation_changed.disconnect(_on_encounter_activation_changed)
-    if is_instance_valid(door) and door.state_changed.is_connected(_on_door_changed):
-        door.state_changed.disconnect(_on_door_changed)
+        if session.sector_activation_changed.is_connected(_on_sector_activation_changed):
+            session.sector_activation_changed.disconnect(_on_sector_activation_changed)
+        if session.topology_changed.is_connected(refresh):
+            session.topology_changed.disconnect(refresh)
     if is_instance_valid(equipment):
         if equipment.weapon_dropped.is_connected(_on_weapon_dropped):
             equipment.weapon_dropped.disconnect(_on_weapon_dropped)

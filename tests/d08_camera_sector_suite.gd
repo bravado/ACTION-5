@@ -405,7 +405,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
             and (room_visibility.get("_original_visibility") as Dictionary).has(floor_id),
             "Active dungeon visuals have an authored material and visible-state cache")
         player.global_position = world.to_global(Vector3(12, 0.15, 0))
-        verify.call(bool(session.call("_reset_encounter")),
+        verify.call(bool(session.call("reset_sector", &"encounter")),
             "Fresh dungeon replaces only the sector, not the shared player")
         room_visibility.call("refresh")
         fader.call("_process", 1.0)
@@ -415,7 +415,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     # Fresh sector recreation while F1 is already active must also
     # align newly instantiated opponents without another camera switch.
     views.switch_view(3)
-    verify.call(bool(session.call("_reset_encounter")),
+    verify.call(bool(session.call("reset_sector", &"encounter")),
         "Fresh-entry can recreate dungeon while F1 side lane remains active")
     await _frames(tree, 4)
     var fresh_melee := world.get_node("EncounterSector/Melee") as CharacterBody3D

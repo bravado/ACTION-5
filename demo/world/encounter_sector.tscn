@@ -50,7 +50,7 @@ size = Vector3(23.5, 0.25, 15.5)
 [node name="EncounterSector" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Floor" type="StaticBody3D" parent="."]
+[node name="Floor" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(0, -0.2, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
@@ -59,7 +59,7 @@ shape = SubResource("floor_shape")
 [node name="Mesh" type="MeshInstance3D" parent="Floor"]
 mesh = SubResource("floor_mesh")
 
-[node name="Obstacle" type="StaticBody3D" parent="."]
+[node name="Obstacle" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(0, 0.55, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacle"]
@@ -80,7 +80,7 @@ position = Vector3(-5, 0.15, 0)
 [node name="Ranged" parent="." instance=ExtResource("3")]
 position = Vector3(-6, 0.15, 3)
 
-[node name="NorthWall" type="StaticBody3D" parent="."]
+[node name="NorthWall" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(0, 1.5, -8)
 
 [node name="Mesh" type="MeshInstance3D" parent="NorthWall"]
@@ -90,7 +90,7 @@ surface_material_override/0 = SubResource("dungeon_wall_material")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NorthWall"]
 shape = SubResource("dungeon_wall_x_shape")
 
-[node name="SouthWall" type="StaticBody3D" parent="."]
+[node name="SouthWall" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(0, 1.5, 8)
 
 [node name="Mesh" type="MeshInstance3D" parent="SouthWall"]
@@ -100,7 +100,7 @@ surface_material_override/0 = SubResource("dungeon_wall_material")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SouthWall"]
 shape = SubResource("dungeon_wall_x_shape")
 
-[node name="EastWall" type="StaticBody3D" parent="."]
+[node name="EastWall" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(12, 1.5, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="EastWall"]
@@ -110,27 +110,27 @@ surface_material_override/0 = SubResource("dungeon_wall_material")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
 shape = SubResource("dungeon_wall_z_shape")
 
-[node name="Roof" type="StaticBody3D" parent="."]
+[node name="Roof" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(0, 4.0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Roof"]
 shape = SubResource("roof_shape")
 
-[node name="DungeonFillLight" type="OmniLight3D" parent="."]
+[node name="DungeonFillLight" type="OmniLight3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(-4.5, 2.9, 0)
 light_color = Color(1, 0.88, 0.70, 1)
 light_energy = 0.65
 omni_range = 12.0
 shadow_enabled = false
 
-[node name="DungeonCombatLight" type="OmniLight3D" parent="."]
+[node name="DungeonCombatLight" type="OmniLight3D" parent="." groups=["action5_sector_visual"]]
 position = Vector3(4.5, 2.9, 0)
 light_color = Color(0.77, 0.87, 1, 1)
 light_energy = 0.5
 omni_range = 12.0
 shadow_enabled = false
 
-[node name="ExitTerminal" type="Node3D" parent="." groups=["action5_interactable"]]
+[node name="ExitTerminal" type="Node3D" parent="." groups=["action5_sector_visual", "action5_interactable"]]
 ; Keep exit on F1 playable Z=0 lane and clear of traversal SteepFace (X=8, Z=5).
 position = Vector3(9.0, 0, 0.0)
 script = ExtResource("7_exit")
@@ -149,7 +149,7 @@ pixel_size = 0.006
 billboard = 1
 no_depth_test = true
 
-[node name="TraversalFixture" type="Node3D" parent="."]
+[node name="TraversalFixture" type="Node3D" parent="." groups=["action5_sector_visual"]]
 script = ExtResource("6")
 
 [node name="VisibilityTarget" type="Node" parent="NorthWall"]
