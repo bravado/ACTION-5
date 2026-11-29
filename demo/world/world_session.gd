@@ -19,6 +19,7 @@ var current_sector: StringName
 var _regions: Dictionary = {}
 var _connections: Array[Connection] = []
 var _loose_by_id: Dictionary = {}
+var _reachable_cache: Dictionary = {}
 var _initial_ready: bool = false
 
 
@@ -96,6 +97,8 @@ func sector_at(point: Vector3, previous: StringName = &"") -> StringName:
 
 ## Reachability through open edges, independent of physics and camera.
 func reachable_from(origin: StringName) -> Dictionary:
+    if _reachable_cache.has(origin):
+        return _reachable_cache[origin]
     var seen: Dictionary = {}
     if not _regions.has(origin):
         return seen
@@ -108,6 +111,7 @@ func reachable_from(origin: StringName) -> Dictionary:
             if next != &"" and _regions.has(next) and not seen.has(next) and edge.is_open():
                 seen[next] = true
                 pending.append(next)
+    _reachable_cache[origin] = seen
     return seen
 
 
@@ -116,6 +120,9 @@ func reachable_from(origin: StringName) -> Dictionary:
 func allows_acquisition(observer: Node3D, candidate: Node3D) -> bool:
     if not is_instance_valid(observer) or not is_instance_valid(candidate) \
             or current_sector == &"remote":
+        return false
+    var world := get_parent()
+    if not world.is_ancestor_of(observer) or not world.is_ancestor_of(candidate):
         return false
     return reachable_from(sector_at(observer.global_position)).has(sector_at(candidate.global_position))
 
@@ -227,6 +234,7 @@ func _set_active(id: StringName, value: bool) -> void:
 
 
 func _on_door_changed(_open: bool, _locked: bool) -> void:
+    _reachable_cache.clear()
     topology_changed.emit()
 
 

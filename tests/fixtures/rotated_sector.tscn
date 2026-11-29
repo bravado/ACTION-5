@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(12, 0.4, 12)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(12, 0.4, 12)
+
+[sub_resource type="NavigationMesh" id="Navigation"]
+vertices = PackedVector3Array(-5.5, 0, -5.5, 5.5, 0, -5.5, 5.5, 0, 5.5, -5.5, 0, 5.5)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 2, 3)]
+
+[node name="RotatedSector" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="." groups=["action5_sector_visual"]]
+position = Vector3(0, -0.2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Navigation")
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0.15, 0)

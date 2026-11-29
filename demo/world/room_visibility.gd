@@ -145,6 +145,9 @@ func _on_node_added(candidate: Node) -> void:
     # Do not allocate deferred work for every new mesh, actor or effect.
     if candidate is Node3D and candidate.is_in_group("action5_weapon_pickup"):
         call_deferred("_track_new_pickup", weakref(candidate))
+    elif candidate is Node3D and candidate.is_in_group("action5_sector_visual") \
+            and get_parent().is_ancestor_of(candidate):
+        call_deferred("refresh")
 
 
 func _track_new_pickup(reference: WeakRef) -> void:

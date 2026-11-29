@@ -572,7 +572,7 @@ Closed physical doors must be **opaque** to players and enemy discovery.
 The scene-local `RoomVisibility` component separately hides the
 other room's visuals in every camera while keeping floor collision
 and NPC state; proximity-driven physics preloading is NOT permission
-to render the other room or acquire targets. `DoorAcquisitionFilter`
+to render the other room or acquire targets. `WorldSession` acquisition gate
 is composed into the two enemies' `Action5AITargetSensor` by
 WorldSession. This is an optional `allows_acquisition(actor, target)`
 port applied **only on first discovery**; never clear an acquired
@@ -841,6 +841,10 @@ references; preserve only the settings-file migration.
 
 ## LEVEL-01 scene composition
 
-The reference `demo/world/arena.tscn` owns its local geometry, navigation, target dummies, pickups, pickup snapshots and spawn marker. `demo/main.tscn` instantiates it and the encounter; it retains shared connections and persistent services. Keep level roots ordinary Node3D/PackedScene, with no mandatory subclass. Use the opt-in `Action5ConfigValidator.validate_level` for level diagnostics. Arbitrary sector boundaries remain LEVEL-02 (#43).
+The reference `demo/world/arena.tscn` owns its local geometry, navigation, target dummies, pickups, pickup snapshots and spawn marker. `demo/main.tscn` instantiates it and the encounter; it retains shared connections and persistent services. Keep level roots ordinary Node3D/PackedScene, with no mandatory subclass. Use the opt-in `Action5ConfigValidator.validate_level` for level diagnostics. LEVEL-02 (#43) uses authored oriented sector footprints and explicit door connections; see the level authoring guide.
 
 D10 geometry debug tools are created on demand (F8) and must disable all polling when hidden. The standalone fixture in `tests/fixtures/blank_project/` is intentionally ignored by the parent editor and copied into a temporary project by `make blank-addon`; it verifies actual movement and five-view selection without demo dependencies.
+
+## LEVEL-02 composition
+
+Use `SectorRegion` (script `demo/world/sector_region.gd`) and `SectorConnection` scene nodes under WorldSession. Keep authored static visual wrappers in `action5_sector_visual`, keep mobile actors outside those wrappers, and keep physical WorldDoor and navigation independent of sector visibility. Do not add named-room branches to WorldSession, RoomVisibility, or the camera/AI core. Region IDs in the demo objective/roof adapters remain intentional game-specific presentation. The resolver is an oriented horizontal footprint, not a full 3D streaming system; see `docs/level-authoring.md`.

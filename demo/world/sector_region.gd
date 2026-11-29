@@ -70,7 +70,9 @@ func set_active(value: bool) -> void:
         _navigation.clear()
     else:
         for node in root.find_children("*", "", true, false):
-            if node is NavigationRegion3D or node is NavigationLink3D:
+            if node is CollisionObject3D:
+                (node as CollisionObject3D).disable_mode = CollisionObject3D.DISABLE_MODE_REMOVE
+            elif node is NavigationRegion3D or node is NavigationLink3D:
                 _navigation.append({"node": weakref(node), "enabled": node.enabled})
                 node.enabled = false
         root.process_mode = Node.PROCESS_MODE_DISABLED
