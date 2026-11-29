@@ -1,0 +1,22 @@
+name: Arena native bake
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  bake:
+    if: github.head_ref == 'level-05-modular-arena'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/install-godot.sh
+        env:
+          INSTALL_EXPORT_TEMPLATES: 'false'
+      - run: godot --headless --editor --path . --import
+      - run: godot --headless --path . --script res://tools/bake_arena.gd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-navigation
+          path: demo/world/arena_navigation.tres
+          if-no-files-found: error

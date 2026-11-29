@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://demo/world/prefabs/wall_material.tres" id="wall_material"]
+
+[sub_resource type="BoxMesh" id="EastWallUpperMesh"]
+size = Vector3(0.6, 3.0, 7.75)
+
+[sub_resource type="BoxShape3D" id="EastWallUpperShape"]
+size = Vector3(0.6, 3.0, 7.75)
+
+[node name="DoorwayWall" type="StaticBody3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("EastWallUpperMesh")
+surface_material_override/0 = ExtResource("wall_material")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("EastWallUpperShape")

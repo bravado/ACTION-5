@@ -141,7 +141,7 @@ func run_tests(tree: SceneTree, verify: Callable) -> void:
     await _ticks(tree, 4)
     verify.call(room.get_node("Floor").visible and not stage.get_node("Arena/Floor").visible
         and not stage.get_node("Arena/NearDummy").visible
-        and stage.get_node("Arena/Floor/CollisionShape3D") is CollisionShape3D,
+        and stage.get_node("Arena/Floor/Tile1/CollisionShape3D") is CollisionShape3D,
         "Dungeon side sees only dungeon through closed door, without removing arena physics")
     player.global_position = door.global_position + Vector3(1.55, 0.15, 0)
     player.velocity = Vector3.ZERO

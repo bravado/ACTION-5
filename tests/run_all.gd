@@ -80,7 +80,7 @@ func _run_tests() -> void:
     _check(player != null, "One CharacterBody3D exists in the world")
     _check(player_locomotion != null, "Player has one authoritative locomotion component")
     _check(actor_input != null, "Input adapter handles game input and window focus")
-    _check(level.get_node_or_null("Arena/Floor/CollisionShape3D") is CollisionShape3D,
+    _check(level.get_node_or_null("Arena/Floor/Tile1/CollisionShape3D") is CollisionShape3D,
         "Floor includes a physical collision shape")
     _check(level.get_node_or_null("Arena/NorthWall/CollisionShape3D") is CollisionShape3D,
         "North wall includes a physical collision shape")
