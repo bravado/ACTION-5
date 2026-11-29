@@ -1,0 +1,107 @@
+[gd_resource type="MeshLibrary" load_steps=21 format=3]
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.40, 0.44, 0.49, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="corridor"]
+albedo_color = Color(0.49, 0.53, 0.57, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.23, 0.28, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.34, 0.39, 0.47, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="mesh_0"]
+material = SubResource("floor")
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxShape3D" id="shape_0"]
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxMesh" id="mesh_1"]
+material = SubResource("corridor")
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxShape3D" id="shape_1"]
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxMesh" id="mesh_2"]
+material = SubResource("stone")
+size = Vector3(0.6, 3, 2)
+
+[sub_resource type="BoxShape3D" id="shape_2"]
+size = Vector3(0.6, 3, 2)
+
+[sub_resource type="BoxMesh" id="mesh_3"]
+material = SubResource("stone")
+size = Vector3(0.6, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="shape_3"]
+size = Vector3(0.6, 3, 0.6)
+
+[sub_resource type="BoxMesh" id="mesh_4"]
+material = SubResource("stone")
+size = Vector3(2, 0.25, 2)
+
+[sub_resource type="BoxShape3D" id="shape_4"]
+size = Vector3(2, 0.25, 2)
+
+[sub_resource type="BoxMesh" id="mesh_5"]
+material = SubResource("trim")
+size = Vector3(2, 0.3, 2)
+
+[sub_resource type="BoxShape3D" id="shape_5"]
+size = Vector3(2, 0.3, 2)
+
+[sub_resource type="BoxMesh" id="mesh_6"]
+material = SubResource("trim")
+size = Vector3(2, 1.1, 2)
+
+[sub_resource type="BoxShape3D" id="shape_6"]
+size = Vector3(2, 1.1, 2)
+
+[sub_resource type="BoxMesh" id="mesh_7"]
+material = SubResource("trim")
+size = Vector3(2, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="shape_7"]
+size = Vector3(2, 0.5, 0.6)
+
+[resource]
+item/0/name = "Floor"
+item/0/mesh = SubResource("mesh_0")
+item/0/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+item/0/shapes = [SubResource("shape_0"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)]
+item/1/name = "Corridor"
+item/1/mesh = SubResource("mesh_1")
+item/1/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+item/1/shapes = [SubResource("shape_1"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)]
+item/2/name = "Wall"
+item/2/mesh = SubResource("mesh_2")
+item/2/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+item/2/shapes = [SubResource("shape_2"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)]
+item/3/name = "Corner"
+item/3/mesh = SubResource("mesh_3")
+item/3/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+item/3/shapes = [SubResource("shape_3"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)]
+item/4/name = "Roof"
+item/4/mesh = SubResource("mesh_4")
+item/4/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+item/4/shapes = [SubResource("shape_4"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)]
+item/5/name = "Step"
+item/5/mesh = SubResource("mesh_5")
+item/5/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+item/5/shapes = [SubResource("shape_5"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)]
+item/6/name = "Platform"
+item/6/mesh = SubResource("mesh_6")
+item/6/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+item/6/shapes = [SubResource("shape_6"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)]
+item/7/name = "DoorwayLintel"
+item/7/mesh = SubResource("mesh_7")
+item/7/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+item/7/shapes = [SubResource("shape_7"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)]

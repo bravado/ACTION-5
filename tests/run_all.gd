@@ -20,6 +20,7 @@ const D08WorldSuiteScript = preload("res://tests/d08_world_suite.gd")
 const D08CameraSectorSuiteScript = preload("res://tests/d08_camera_sector_suite.gd")
 const D08ConnectionsSuiteScript = preload("res://tests/d08_connections_suite.gd")
 const Level02SectorSuiteScript = preload("res://tests/level02_sector_suite.gd")
+const Level03GridMapSuiteScript = preload("res://tests/level03_gridmap_suite.gd")
 const WorldVisibilitySuiteScript = preload("res://tests/world_visibility_suite.gd")
 const D09ReferenceSuiteScript = preload("res://tests/d09_reference_suite.gd")
 const D09SideAimSuiteScript = preload("res://tests/d09_side_aim_suite.gd")
@@ -769,6 +770,9 @@ func _run_tests() -> void:
 
     var sector_suite := Level02SectorSuiteScript.new()
     await sector_suite.run_tests(self, Callable(self, "_check"))
+
+    var gridmap_suite := Level03GridMapSuiteScript.new()
+    await gridmap_suite.run_tests(self, Callable(self, "_check"))
 
     var d10_suite := D10ToolingSuiteScript.new()
     await d10_suite.run_tests(self, level, Callable(self, "_check"))

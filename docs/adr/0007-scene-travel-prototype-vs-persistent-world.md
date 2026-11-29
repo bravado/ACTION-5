@@ -21,7 +21,7 @@ authors the dungeon independently at
 `demo/world/encounter_sector.tscn`. Its origin is world X=26:
 its western floor edge (local X=-12) **meets** the arena eastern edge
 (world X=14), on the same Y elevation and without rotating the axes.
-The dungeon owns its obstacles, navigation ring, two D07 equipped NPCs,
+The dungeon owns its obstacles, baked NavigationMesh, two D07 equipped NPCs,
 three outer walls and a physically authoritative ceiling.
 
 One **two-sided physical passage** at **X=14, Z=0** joins both spaces:
@@ -63,9 +63,9 @@ uses its intended orbit vector rather than rotating due to follow lag.
 D03 locomotion, Combat, Equipment and AI do not import world-session
 or door scripts.
 
-The roof is physics-only. A full-viewport ColorRect (CanvasLayer 0,
+The roof collision is independent of presentation. The LEVEL-03 roof GridMap is visual-only and hidden in exterior camera modes. A full-viewport ColorRect (CanvasLayer 0,
 below the HUD) provides a subtle dungeon-only tint in views 1/2/3/5,
-disabled in first person. The roof's collision still obstructs
+disabled in first person. The roof's separate collision still obstructs
 navigation and projectile/weapon raycasts. Neither this overlay nor
 the doorway appearance defines collision authority.
 

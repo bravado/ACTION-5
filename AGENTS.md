@@ -844,3 +844,7 @@ D10 geometry debug tools are created on demand (F8) and must disable all polling
 ## LEVEL-02 composition
 
 Use `SectorRegion` (script `demo/world/sector_region.gd`) and `SectorConnection` scene nodes under WorldSession. Keep authored static visual wrappers in `action5_sector_visual`, keep mobile actors outside those wrappers, and keep physical WorldDoor and navigation independent of sector visibility. Do not add named-room branches to WorldSession, RoomVisibility, or the camera/AI core. Region IDs in the demo objective/roof adapters remain intentional game-specific presentation. The resolver is an oriented horizontal footprint, not a full 3D streaming system; see `docs/level-authoring.md`.
+
+## LEVEL-03 GridMap authoring
+
+Keep the existing encounter_sector.tscn as the single playable dungeon. Its GridMap palette and native baked NavigationMesh are authored resources, not runtime generators. Keep navigation source geometry scene-authored and rebake using the editor after geometry edits. Use distinct sector wrappers and view targets; GridMaps hide as groups only, while alpha-faded perimeter meshes remain separate. Preserve existing physical gate, lane, obstacles, enemy and pickup paths. Do not move any demo world functionality to the addon before LEVEL-07 (#54).

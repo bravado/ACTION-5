@@ -37,3 +37,8 @@ No imported texture, shader library, reference image, external model or
 third-party audio is used. The original procedural visual scenes/scripts
 are MIT-licensed under the repository LICENSE. These visuals have no
 colliders and own no physical bullet simulation.
+
+
+### Dungeon tile palette
+
+`demo/world/dungeon_tiles.tres` uses original ACTION-5 primitive BoxMesh and BoxShape3D resources with authored colors, licensed under the repository MIT license. No imported third-party assets. The saved navigation resource and traversal fixture derive from the same original geometry.

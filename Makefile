@@ -41,7 +41,11 @@ verify-assets:
 	@echo ACTION5_D04_GLB_REPRO_OK
 
 # Run the same quick checks as PR CI. Godot's import happens just once.
-check: verify-assets test blank-addon
+check: verify-assets bake-dungeon test blank-addon
+
+.PHONY: bake-dungeon
+bake-dungeon: import
+	@$(GODOT) --headless --path . --script res://tools/bake_dungeon.gd
 
 blank-addon:
 	@GODOT=$(GODOT) PYTHON=$(PYTHON) bash tools/check_blank_addon.sh
